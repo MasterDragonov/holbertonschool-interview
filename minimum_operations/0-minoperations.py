@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Module that calculates the minimum number of operations to reach n H characters."""
+"""Module that calculates the min num of operations to reach n H chars."""
 
 
 def minOperations(n):
