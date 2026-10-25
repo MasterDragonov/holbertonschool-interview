@@ -7,7 +7,7 @@ import sys
 
 def print_stats(total_size, status_codes):
     """
-    Prints the accumulated statistics.
+    Prints the accumulated statistics in ascending order.
     """
     print("File size: {}".format(total_size))
     for code in sorted(status_codes.keys()):
@@ -28,29 +28,36 @@ def main():
 
     try:
         for line in sys.stdin:
-            line_count += 1
             tokens = line.split()
 
             try:
+                # A valid line must have at least the required tokens
                 if len(tokens) < 7:
                     continue
 
-                file_size = int(tokens[-1])
-                status_code = tokens[-2]
-
-                if tokens[-3] != '"HTTP/1.1"' or tokens[-4] != '/projects/260' or tokens[-5] != '"GET':
+                # Validate the exact "GET /projects/260 HTTP/1.1" signature from the end
+                if tokens[-3] != 'HTTP/1.1"' or tokens[-4] != '/projects/260' or tokens[-5] != '"GET':
                     continue
 
+                # Extract status code and file size
+                status_code = tokens[-2]
+                file_size = int(tokens[-1])
+
+                # Accumulate valid metrics
                 if status_code in status_codes:
                     status_codes[status_code] += 1
                 total_size += file_size
+                
+                # Only increment line count for successfully matched/parsed lines
+                line_count += 1
 
             except (IndexError, ValueError):
                 continue
 
-            if line_count % 10 == 0:
+            if line_count > 0 and line_count % 10 == 0:
                 print_stats(total_size, status_codes)
 
+        # Print final stats when stdin closes normally (EOF)
         print_stats(total_size, status_codes)
 
     except KeyboardInterrupt:
