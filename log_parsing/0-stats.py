@@ -47,7 +47,7 @@ def main():
                 if status_code in status_codes:
                     status_codes[status_code] += 1
                 total_size += file_size
-                
+
                 # Only increment line count for successfully matched/parsed lines
                 line_count += 1
 
